@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Twin Control Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Digital Twin Control Panel</h1>
+            <div class="status">
+                <span id="connectionStatus" class="status-dot disconnected"></span>
+                <span id="statusText">Disconnected</span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="movement">Movement</button>
+            <button class="tab" data-tab="battery">Battery</button>
+            <button class="tab" data-tab="sensors">Sensors</button>
+            <button class="tab" data-tab="state">State</button>
+            <button class="tab" data-tab="presets">Presets</button>
+        </div>
+
+        <!-- Movement Tab -->
+        <div class="tab-content active" id="movement">
+            <div class="control-group">
+                <label>Speed (km/h)</label>
+                <div class="slider-container">
+                    <input type="range" id="speed" min="0" max="120" value="0" step="1">
+                    <span class="value" id="speedValue">0</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Steering Angle (degrees)</label>
+                <div class="slider-container">
+                    <input type="range" id="steering" min="-45" max="45" value="0" step="1">
+                    <span class="value" id="steeringValue">0</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Brake Applied</label>
+                <div class="toggle-container">
+                    <label class="switch">
+                        <input type="checkbox" id="brake">
+                        <span class="slider-toggle"></span>
+                    </label>
+                    <span class="toggle-label" id="brakeLabel">OFF</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Turn Signal</label>
+                <div class="button-group">
+                    <button class="btn" data-signal="none" id="signalNone">None</button>
+                    <button class="btn" data-signal="left" id="signalLeft">Left</button>
+                    <button class="btn" data-signal="right" id="signalRight">Right</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Wheel RPM</h3>
+                <div class="wheel-grid">
+                    <div>
+                        <label>Front Left</label>
+                        <input type="number" id="frontLeftRpm" min="0" max="3000" value="0">
+                    </div>
+                    <div>
+                        <label>Front Right</label>
+                        <input type="number" id="frontRightRpm" min="0" max="3000" value="0">
+                    </div>
+                    <div>
+                        <label>Rear Left</label>
+                        <input type="number" id="rearLeftRpm" min="0" max="3000" value="0">
+                    </div>
+                    <div>
+                        <label>Rear Right</label>
+                        <input type="number" id="rearRightRpm" min="0" max="3000" value="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Battery Tab -->
+        <div class="tab-content" id="battery">
+            <div class="control-group">
+                <label>Voltage (V)</label>
+                <div class="slider-container">
+                    <input type="range" id="voltage" min="10" max="14" value="12.6" step="0.1">
+                    <span class="value" id="voltageValue">12.6</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Current (A)</label>
+                <div class="slider-container">
+                    <input type="range" id="current" min="0" max="50" value="0" step="0.1">
+                    <span class="value" id="currentValue">0</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>State of Charge (%)</label>
+                <div class="slider-container">
+                    <input type="range" id="soc" min="0" max="100" value="85" step="1">
+                    <span class="value" id="socValue">85</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>State of Health (%)</label>
+                <div class="slider-container">
+                    <input type="range" id="soh" min="0" max="100" value="92" step="1">
+                    <span class="value" id="sohValue">92</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sensors Tab -->
+        <div class="tab-content" id="sensors">
+            <div class="control-group">
+                <h3>Front Sensors (cm)</h3>
+                <div class="sensor-grid">
+                    <input type="number" id="frontSensor1" min="0" max="500" value="120" placeholder="Sensor 1">
+                    <input type="number" id="frontSensor2" min="0" max="500" value="115" placeholder="Sensor 2">
+                    <input type="number" id="frontSensor3" min="0" max="500" value="118" placeholder="Sensor 3">
+                    <input type="number" id="frontSensor4" min="0" max="500" value="122" placeholder="Sensor 4">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Rear Sensors (cm)</h3>
+                <div class="sensor-grid">
+                    <input type="number" id="rearSensor1" min="0" max="500" value="200" placeholder="Sensor 1">
+                    <input type="number" id="rearSensor2" min="0" max="500" value="195" placeholder="Sensor 2">
+                    <input type="number" id="rearSensor3" min="0" max="500" value="198" placeholder="Sensor 3">
+                    <input type="number" id="rearSensor4" min="0" max="500" value="202" placeholder="Sensor 4">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Side Sensors (cm)</h3>
+                <div class="side-sensors">
+                    <div>
+                        <label>Left</label>
+                        <input type="number" id="sideLeft" min="0" max="500" value="150">
+                    </div>
+                    <div>
+                        <label>Right</label>
+                        <input type="number" id="sideRight" min="0" max="500" value="155">
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>GPS</h3>
+                <div class="gps-grid">
+                    <div>
+                        <label>Latitude</label>
+                        <input type="number" id="latitude" min="-90" max="90" value="28.7041" step="0.0001">
+                    </div>
+                    <div>
+                        <label>Longitude</label>
+                        <input type="number" id="longitude" min="-180" max="180" value="77.1025" step="0.0001">
+                    </div>
+                    <div>
+                        <label>Altitude (m)</label>
+                        <input type="number" id="altitude" min="0" max="5000" value="216.5">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- State Tab -->
+        <div class="tab-content" id="state">
+            <div class="control-group">
+                <label>Car State</label>
+                <div class="button-group">
+                    <button class="btn" data-state="on" id="stateOn">ON</button>
+                    <button class="btn" data-state="off" id="stateOff">OFF</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Seatbelt Fastened</label>
+                <div class="toggle-container">
+                    <label class="switch">
+                        <input type="checkbox" id="seatbelt" checked>
+                        <span class="slider-toggle"></span>
+                    </label>
+                    <span class="toggle-label" id="seatbeltLabel">ON</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Seat Occupied</label>
+                <div class="toggle-container">
+                    <label class="switch">
+                        <input type="checkbox" id="seatOccupied" checked>
+                        <span class="slider-toggle"></span>
+                    </label>
+                    <span class="toggle-label" id="seatOccupiedLabel">YES</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Seat Weight (kg)</label>
+                <div class="slider-container">
+                    <input type="range" id="seatWeight" min="0" max="150" value="75.5" step="0.5">
+                    <span class="value" id="seatWeightValue">75.5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Presets Tab -->
+        <div class="tab-content" id="presets">
+            <div class="preset-grid">
+                <button class="preset-btn" data-preset="idle">
+                    <span class="preset-icon">🅿️</span>
+                    <span class="preset-name">Idle/Parked</span>
+                    <span class="preset-desc">Speed: 0, Brake: ON</span>
+                </button>
+
+                <button class="preset-btn" data-preset="city">
+                    <span class="preset-icon">🏙️</span>
+                    <span class="preset-name">City Driving</span>
+                    <span class="preset-desc">Speed: 40 km/h</span>
+                </button>
+
+                <button class="preset-btn" data-preset="highway">
+                    <span class="preset-icon">🛣️</span>
+                    <span class="preset-name">Highway</span>
+                    <span class="preset-desc">Speed: 100 km/h</span>
+                </button>
+
+                <button class="preset-btn" data-preset="turning">
+                    <span class="preset-icon">↪️</span>
+                    <span class="preset-name">Turning Left</span>
+                    <span class="preset-desc">Steering: -30°</span>
+                </button>
+
+                <button class="preset-btn" data-preset="braking">
+                    <span class="preset-icon">🛑</span>
+                    <span class="preset-name">Emergency Brake</span>
+                    <span class="preset-desc">Brake: ON, Speed: 0</span>
+                </button>
+
+                <button class="preset-btn" data-preset="lowBattery">
+                    <span class="preset-icon">🔋</span>
+                    <span class="preset-name">Low Battery</span>
+                    <span class="preset-desc">SoC: 15%</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-primary" id="sendUpdate">📤 Send Update</button>
+            <button class="btn-secondary" id="resetAll">🔄 Reset All</button>
+            <button class="btn-secondary" id="autoSync">
+                <span id="autoSyncIcon">⏸️</span>
+                <span id="autoSyncText">Auto-Sync OFF</span>
+            </button>
+        </div>
+
+        <div class="info">
+            <p>Last Update: <span id="lastUpdate">Never</span></p>
+            <p>Updates Sent: <span id="updateCount">0</span></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

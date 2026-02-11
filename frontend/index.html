@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Digital Twin - Real-time Car Monitoring System" />
+  <title>Digital Twin - Beetle Car Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🚗</span>
+        <h1>Digital Twin <span class="accent">Monitor</span></h1>
+      </div>
+      <div class="connection-status">
+        <div class="status-indicator" id="connectionStatus"></div>
+        <span id="connectionText">Connecting...</span>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- 3D Viewer Section -->
+      <section class="viewer-section">
+        <div class="section-header">
+          <h2>3D Vehicle Model</h2>
+          <div class="view-controls">
+            <button class="btn-control" id="resetView">Reset View</button>
+            <button class="btn-control" id="toggleRotation">Auto Rotate</button>
+          </div>
+        </div>
+        <div id="canvas-container" class="canvas-container"></div>
+
+        <!-- Sensor Overlays on 3D Model -->
+        <div class="sensor-overlays">
+          <div class="overlay-badge front-left" id="ultrasonicFL">
+            <span class="badge-label">FL</span>
+            <span class="badge-value">--</span>
+          </div>
+          <div class="overlay-badge front-right" id="ultrasonicFR">
+            <span class="badge-label">FR</span>
+            <span class="badge-value">--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- GPS Panel -->
+        <div class="panel gps-panel">
+          <div class="panel-header">
+            <span class="panel-icon">📍</span>
+            <h3>GPS Location</h3>
+          </div>
+          <div class="panel-content">
+            <div class="data-row">
+              <span class="label">Latitude:</span>
+              <span class="value" id="gpsLat">--</span>
+            </div>
+            <div class="data-row">
+              <span class="label">Longitude:</span>
+              <span class="value" id="gpsLon">--</span>
+            </div>
+            <div class="data-row">
+              <span class="label">Altitude:</span>
+              <span class="value" id="gpsAlt">--</span>
+            </div>
+            <div id="miniMap" class="mini-map">Map loading...</div>
+          </div>
+        </div>
+
+        <!-- Speed Panel -->
+        <div class="panel speed-panel">
+          <div class="panel-header">
+            <span class="panel-icon">⚡</span>
+            <h3>Speed</h3>
+          </div>
+          <div class="panel-content centered">
+            <div class="gauge-container">
+              <svg class="gauge" viewBox="0 0 200 120">
+                <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#2a2a3e"
+                  stroke-width="20" />
+                <path id="speedGauge" class="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none"
+                  stroke="url(#speedGradient)" stroke-width="20" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                <defs>
+                  <linearGradient id="speedGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#00f5ff;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#ff00ff;stop-opacity:1" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="gauge-value">
+                <span id="speedValue" class="value-large">0</span>
+                <span class="value-unit">km/h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Battery Panel -->
+        <div class="panel battery-panel">
+          <div class="panel-header">
+            <span class="panel-icon">🔋</span>
+            <h3>Battery Status</h3>
+          </div>
+          <div class="panel-content">
+            <div class="battery-visual">
+              <div class="battery-shell">
+                <div id="batteryLevel" class="battery-fill"></div>
+              </div>
+              <div class="battery-terminal"></div>
+            </div>
+            <div class="data-grid">
+              <div class="data-item">
+                <span class="label">Voltage</span>
+                <span class="value" id="batteryVoltage">--</span>
+              </div>
+              <div class="data-item">
+                <span class="label">Current</span>
+                <span class="value" id="batteryCurrent">--</span>
+              </div>
+              <div class="data-item">
+                <span class="label">SoC</span>
+                <span class="value" id="batterySoC">--</span>
+              </div>
+              <div class="data-item">
+                <span class="label">SoH</span>
+                <span class="value" id="batterySoH">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wheel RPM Panel -->
+        <div class="panel rpm-panel">
+          <div class="panel-header">
+            <span class="panel-icon">⚙️</span>
+            <h3>Wheel RPM</h3>
+          </div>
+          <div class="panel-content">
+            <div class="wheel-grid">
+              <div class="wheel-item">
+                <div class="wheel-icon rotating" id="wheelFL"></div>
+                <span class="label">Front Left</span>
+                <span class="value" id="rpmFL">0</span>
+              </div>
+              <div class="wheel-item">
+                <div class="wheel-icon rotating" id="wheelFR"></div>
+                <span class="label">Front Right</span>
+                <span class="value" id="rpmFR">0</span>
+              </div>
+              <div class="wheel-item">
+                <div class="wheel-icon rotating" id="wheelRL"></div>
+                <span class="label">Rear Left</span>
+                <span class="value" id="rpmRL">0</span>
+              </div>
+              <div class="wheel-item">
+                <div class="wheel-icon rotating" id="wheelRR"></div>
+                <span class="label">Rear Right</span>
+                <span class="value" id="rpmRR">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proximity Sensors Panel -->
+        <div class="panel proximity-panel">
+          <div class="panel-header">
+            <span class="panel-icon">📡</span>
+            <h3>Proximity Sensors</h3>
+          </div>
+          <div class="panel-content">
+            <div class="proximity-layout">
+              <div class="sensor-group front">
+                <span class="group-label">Front</span>
+                <div class="sensor-bars">
+                  <div class="sensor-bar" id="frontSensor0"></div>
+                  <div class="sensor-bar" id="frontSensor1"></div>
+                  <div class="sensor-bar" id="frontSensor2"></div>
+                  <div class="sensor-bar" id="frontSensor3"></div>
+                </div>
+              </div>
+              <div class="sensor-group sides">
+                <div class="side-sensor">
+                  <span class="group-label">Left</span>
+                  <div class="sensor-bar" id="sideSensorL"></div>
+                </div>
+                <div class="side-sensor">
+                  <span class="group-label">Right</span>
+                  <div class="sensor-bar" id="sideSensorR"></div>
+                </div>
+              </div>
+              <div class="sensor-group rear">
+                <span class="group-label">Rear</span>
+                <div class="sensor-bars">
+                  <div class="sensor-bar" id="rearSensor0"></div>
+                  <div class="sensor-bar" id="rearSensor1"></div>
+                  <div class="sensor-bar" id="rearSensor2"></div>
+                  <div class="sensor-bar" id="rearSensor3"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicle Status Panel -->
+        <div class="panel status-panel">
+          <div class="panel-header">
+            <span class="panel-icon">🔐</span>
+            <h3>Vehicle Status</h3>
+          </div>
+          <div class="panel-content">
+            <div class="status-grid">
+              <div class="status-item">
+                <div class="status-icon" id="carStateIcon">🔴</div>
+                <span class="label">Engine</span>
+                <span class="value" id="carState">OFF</span>
+              </div>
+              <div class="status-item">
+                <div class="status-icon" id="seatbeltIcon">⚠️</div>
+                <span class="label">Seatbelt</span>
+                <span class="value" id="seatbelt">Not Fastened</span>
+              </div>
+              <div class="status-item">
+                <div class="status-icon" id="seatIcon">👤</div>
+                <span class="label">Seat</span>
+                <span class="value" id="seatOccupancy">Empty</span>
+              </div>
+              <div class="status-item">
+                <div class="status-icon">⚖️</div>
+                <span class="label">Weight</span>
+                <span class="value" id="seatWeight">0 kg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts Panel -->
+        <div class="panel alerts-panel">
+          <div class="panel-header">
+            <span class="panel-icon">⚠️</span>
+            <h3>Alerts</h3>
+          </div>
+          <div class="panel-content">
+            <div id="alertsList" class="alerts-list">
+              <div class="alert-item info">
+                <span class="alert-icon">ℹ️</span>
+                <span>System initialized</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component Info Popup -->
+    <div id="componentPopup" class="component-popup hidden">
+      <div class="popup-content">
+        <button class="popup-close" id="closePopup">×</button>
+        <div id="popupBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
